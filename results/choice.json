@@ -1,0 +1,6 @@
+{
+  "model": "CatBoost",
+  "file": "models/catboost.cbm",
+  "threshold": 0.33,
+  "metric": "F1"
+}

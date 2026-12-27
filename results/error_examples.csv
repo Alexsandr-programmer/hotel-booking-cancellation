@@ -1,0 +1,6 @@
+id,Факт,Риск,Прогноз,lead_time,stays_in_weekend_nights,stays_in_week_nights,adults,children,babies,previous_cancellations,previous_bookings_not_canceled,adr,hotel,arrival_date_month,meal,market_segment,distribution_channel,reserved_room_type,customer_type,is_repeated_guest,arrival_date_year,arrival_date_day_of_month,country,agent,company,total_of_special_requests,arrival_date_week_number,nights,guests,only_cancellations
+6355,1,0.0019333739632941824,0,2,1,0,2,0.0,0,0,0,109.0,Resort Hotel,June,BB,Online TA,TA/TO,A,Transient,0,2016,5,POL,0,0,1,24,1,2.0,0
+51979,1,0.0023875062677459554,0,0,0,2,2,0.0,0,0,0,182.33,City Hotel,May,BB,Online TA,TA/TO,D,Transient,0,2016,27,AUT,0,0,1,22,2,2.0,0
+14228,0,0.9969201227554398,1,46,4,9,1,0.0,0,1,0,124.38,Resort Hotel,December,FB,Direct,Direct,E,Transient,0,2015,27,PRT,0,0,2,53,13,1.0,1
+105525,0,0.9829022450034534,1,5,4,13,2,2.0,0,0,0,223.0,City Hotel,January,BB,Online TA,TA/TO,F,Transient,0,2017,25,AGO,9,0,0,4,17,4.0,0
+118802,0,0.33007747156264566,1,230,1,4,2,0.0,0,0,0,117.0,City Hotel,August,BB,Online TA,TA/TO,A,Transient,0,2017,21,NOR,9,0,2,34,5,2.0,0
