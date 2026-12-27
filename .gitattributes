@@ -1,0 +1,16 @@
+* text=auto
+*.ipynb text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+*.cmd text eol=crlf
+*.csv -text
+*.joblib binary
+*.cbm binary
+*.pth binary
+*.docx binary
+*.pdf binary
+*.pptx binary
+*.zip binary
+*.png binary

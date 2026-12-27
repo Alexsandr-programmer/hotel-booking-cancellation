@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Проверка брони</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f40;--soft:#516b75;--line:#d6e1e1;--green:#08665f;--orange:#aa4618}
+body{margin:0;background:#eff4f3;color:var(--ink);font:16px/1.4 "Segoe UI",Arial,sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 32px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px;line-height:1.18}
+h2{font-size:21px;letter-spacing:-.4px}
+h3{font-size:17px}
+header,.row{display:flex;align-items:center;gap:14px}
+header{margin:0 0 24px}
+header p,.muted,footer{color:var(--soft);font-size:14px}
+header p{margin-top:3px}
+.logo{flex:none;background:var(--ink);border-radius:13px;padding:9px}
+.model{margin-left:auto;text-align:right;font-size:16px}
+section{display:grid;grid-template-columns:1.24fr 1fr;gap:20px}
+form,aside{background:white;border-radius:18px;border:1px solid var(--line);padding:24px;box-shadow:0 5px 20px #152f3e05;min-width:0}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{background:none;border:0;padding:0}
+button:hover,summary:hover{filter:brightness(.85)}
+button:focus-visible,summary:focus-visible,input:focus,select:focus{outline:3px solid #69bdad;outline-offset:2px}
+#samples{display:flex;background:#ecf2f1;padding:4px;border-radius:10px;margin:16px 0 20px;gap:2px}
+#samples button{flex:1;font-size:14px;font-weight:600;color:var(--soft);border-radius:7px;padding:8px 2px}
+#samples .active{color:var(--green);background:white;box-shadow:0 1px 4px #183e401c}
+#fields,#extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 12px}
+#fields label:first-child{grid-column:span 2}
+label{font-size:14px;font-weight:600}
+input,select{display:block;width:100%;border:1px solid #c9d7d9;border-radius:8px;height:41px;font-size:16px;font-weight:400;padding:0 10px;margin-top:5px;background:white;min-width:0}
+select{padding-right:2px}
+details{margin:20px auto;border-block:1px solid var(--line);font-size:15px}
+summary{padding:14px 0;color:var(--green);font-weight:600}
+#extra{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0 16px}
+details p{margin-bottom:14px}
+#submit{background:var(--green);border-radius:10px;color:white;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:13px;font-weight:600}
+#submit:disabled{opacity:.6;cursor:progress}
+#submit svg{width:19px}
+#reset{margin-left:auto;font-size:14px;color:var(--green);font-weight:600}
+#err,#warning{border-radius:8px;padding:11px 13px;background:#fff1e4;color:#963d10;font-size:15px;margin-bottom:15px}
+[hidden]{display:none!important}
+aside{display:flex;flex-direction:column}
+#blank{margin:auto;text-align:center;padding:26px 0}
+#blank svg{width:min(320px,95%);margin-bottom:18px}
+#blank p{font-size:16px;max-width:312px;margin:9px auto;color:var(--soft)}
+#output{--accent:var(--green);--tint:#e9f6f1}
+#output.high{--accent:var(--orange);--tint:#fff2e9}
+#estimate{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:9px 0}
+#prob{font-size:46px;letter-spacing:-1.7px;font-weight:700;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
+#level{font-size:14px;font-weight:600;color:var(--accent);background:var(--tint);padding:6px 12px;border-radius:24px}
+.scale{background:#e6eded;height:8px;border-radius:20px;position:relative;margin:14px 0 8px}
+#bar{height:100%;border-radius:20px;background:var(--accent)}
+#mark{height:16px;width:2px;background:var(--ink);position:absolute;top:-4px}
+#ticks{display:flex;justify-content:space-between;position:relative;font-size:13px;color:var(--soft)}
+#cut{position:absolute;transform:translateX(-50%)}
+#action{padding:12px 0 18px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line);margin-bottom:15px}
+#factors{margin:5px 0 12px}
+.factor{display:grid;grid-template-columns:1fr 25% 54px;gap:10px;align-items:center;min-height:38px;font-size:14px;border-bottom:1px solid #edf1f2;padding:6px 0}
+.factor b{text-align:right;font-variant-numeric:tabular-nums}
+.impact{border-radius:3px;height:8px;background:#f0f3f3;position:relative}
+.impact:before{position:absolute;left:50%;content:"";height:16px;top:-4px;width:1px;background:#bed0d1}
+.impact i{height:8px;position:absolute;border-radius:3px;top:0}
+footer{margin:15px 0 0;display:flex;gap:8px 24px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:990px){main{padding:18px}section{grid-template-columns:1fr}form,aside{padding:18px}#blank{padding:14px 0}#blank svg{max-width:180px}}
+@media(max-width:560px){main{padding:12px}header{gap:10px;flex-wrap:wrap;margin:8px auto 16px}.logo{width:42px;height:42px;padding:7px}h1{font-size:24px}.model{display:flex;gap:10px;align-items:baseline;text-align:left;margin:0;font-size:14px}form,aside{padding:14px}#fields{grid-template-columns:repeat(2,minmax(0,1fr))}#samples button{font-size:12px}#prob{font-size:37px}#level{font-size:13px;padding:5px 8px}.factor{grid-template-columns:1fr 21% 49px;gap:6px}label{font-size:13px}input,select{font-size:15px;padding-left:6px}}
+</style>
+
+<main>
+<header>
+  <svg class="logo" width="54" height="54" viewBox="0 0 36 36" fill="none" stroke="#d2eee8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 32h30M7 32V9l11-6 11 6v23M14 32v-7a4 4 0 0 1 8 0v7M13 11v2m5-2v2m5-2v2M13 16v1m5-1v1m5-1v1"/>
+  </svg>
+  <div><h1>Проверка брони</h1><p>Прогноз отмены или неявки гостя</p></div>
+  <div class="model"><b>CatBoost</b><p id="threshold">Загрузка модели…</p></div>
+</header>
+<section>
+  <form id="booking" novalidate>
+    <div class="row"><h2>Данные брони</h2><button type="button" id="reset">Сбросить</button></div>
+    <div id="samples" aria-label="Примеры бронирований"></div>
+    <div id="fields"></div>
+    <details><summary>Номер, питание и история гостя</summary>
+      <div id="extra"></div>
+      <p class="muted">Если код агентства или компании неизвестен, укажите 0. Если страна неизвестна, введите дефис.</p>
+    </details>
+    <div id="err" role="alert" hidden></div>
+    <button id="submit" disabled>Проверить бронь
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>
+    </button>
+  </form>
+  <aside id="panel" aria-live="polite">
+    <h2>Риск отмены</h2>
+    <div id="blank">
+      <svg viewBox="0 0 320 180" fill="none" stroke="#336b70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="222" cy="56" r="44" fill="#fce7ce" stroke="none"/>
+        <path d="M17 155h286M58 155V90l43-19v84M226 155V66l37 24v65" fill="#f4faf8"/>
+        <path d="M101 155V40l61-22 64 22v115" fill="#d9eee8"/>
+        <path d="M119 40h89v115h-89z" fill="#fff"/>
+        <path d="M134 55h13v12h-13zM157 55h13v12h-13zM180 55h13v12h-13zM134 79h13v12h-13zM157 79h13v12h-13zM180 79h13v12h-13zM70 97h8v9h-8zM86 97h8v9h-8zM234 97h8v9h-8zM250 97h8v9h-8z" fill="#b3d8cf"/>
+        <path d="M147 155v-21a16 16 0 0 1 32 0v21" fill="#6ca49d"/>
+        <path d="M163 121v34M130 106h66l7 11h-80z" fill="#fce7ce"/>
+        <path d="M31 109C31 77 57 77 57 109s-26 32-26 0Zm238 7c0-32 24-32 24 0s-24 32-24 0Z" fill="#b3d8cf"/>
+        <path d="M44 108v47m237-40v40M76 164h168M117 173h82"/>
+      </svg>
+      <h3>Прогноз для одной брони</h3>
+      <p>Выберите пример или измените данные и нажмите «Проверить бронь».</p>
+    </div>
+    <div id="output" hidden>
+      <div id="estimate"><span id="prob"></span><span id="level"></span></div>
+      <div class="scale"><div id="bar"></div><div id="mark"></div></div>
+      <div id="ticks"><span>0%</span><b id="cut"></b><span>100%</span></div>
+      <p id="action"></p>
+      <div id="warning" hidden>Без страны гостя оценка менее надёжна. Уточните страну перед принятием решения.</div>
+      <h3>Основные факторы · SHAP</h3>
+      <div id="factors"></div>
+      <p class="muted">Плюс повышает оценку риска, минус снижает. Вклады указаны в логарифме шансов. Они не доказывают причину отмены.</p>
+    </div>
+  </aside>
+</section>
+<footer><span>Учебная модель · Данные двух отелей</span><span>Прогноз не меняет статус брони.</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), form=el('booking')
+let config, example, revision=0
+function clearResult(){
+  revision++
+  el('blank').hidden=false
+  el('output').hidden=el('err').hidden=true
+  el('submit').disabled=false
+}
+function useExample(name){
+  clearResult()
+  example=name
+  for(const input of form.querySelectorAll('input,select')) input.value=config.examples[name][input.name]
+  for(const btn of el('samples').children) btn.classList.toggle('active',btn.textContent===name)
+}
+function field(key,i){
+  const label=document.createElement('label'), choices=config.choices[key]
+  label.textContent=config.labels[key]
+  const input=document.createElement(choices?'select':'input')
+  input.name=input.id=key
+  if(choices) for(const [v,t] of Object.entries(choices)) input.add(new Option(t,v))
+  else input.inputMode=key==='country'?'text':key==='adr'?'decimal':'numeric'
+  label.append(input)
+  el(i<11?'fields':'extra').append(label)
+}
+function error(message){
+  el('err').textContent=message
+  el('err').hidden=false
+  if(config) for(const [key,label] of Object.entries(config.labels)){
+    if(message.includes('«'+label+'»')&&el(key)){
+      if(el('extra').contains(el(key))) form.querySelector('details').open=true
+      el(key).focus()
+      break
+    }
+  }
+}
+function render(result){
+  const high=result.prediction===1, pct=result.probability*100
+  el('output').classList.toggle('high',high)
+  el('prob').textContent=pct.toLocaleString('ru',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'
+  el('bar').style.width=pct+'%'
+  el('level').textContent=high?'Высокий риск':'Низкий риск'
+  el('action').textContent=high?'Свяжитесь с гостем и уточните планы.':'Дополнительное подтверждение не требуется.'
+  el('warning').hidden=el('country').value.trim()!=='-'
+  el('factors').replaceChildren()
+  for(const item of result.factors){
+    if(item.feature.startsWith('arrival_date_')) continue
+    const line=document.createElement('div'), up=item.impact>0
+    line.className='factor'
+    line.innerHTML='<span></span><div class="impact"><i></i></div><b></b>'
+    line.querySelector('span').textContent=item.label+' · '+item.value
+    const val=line.querySelector('b'), bar=line.querySelector('i')
+    val.textContent=(up?'+':'−')+Math.abs(item.impact).toFixed(3).replace('.',',')
+    val.style.color=bar.style.background=up?'var(--orange)':'var(--green)'
+    bar.style.width=50*Math.abs(item.impact/result.factors[0].impact)+'%'
+    bar.style[up?'left':'right']='50%'
+    el('factors').append(line)
+  }
+  el('blank').hidden=true
+  el('output').hidden=false
+  if(innerWidth<=990) el('panel').scrollIntoView({block:'start'})
+}
+form.oninput=()=>{
+  clearResult()
+  for(const btn of el('samples').children) btn.classList.remove('active')
+}
+form.onsubmit=async event=>{
+  event.preventDefault()
+  const request=++revision
+  el('err').hidden=true
+  el('submit').disabled=true
+  try{
+    const response=await fetch('./predict',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...config.examples[example],example,...Object.fromEntries(new FormData(form))})})
+    const data=await response.json()
+    if(request===revision) response.ok?render(data):error(data.error)
+  }catch{
+    if(request===revision) error('Не удалось получить прогноз. Проверьте, что приложение запущено.')
+  }finally{
+    if(request===revision) el('submit').disabled=false
+  }
+}
+fetch('./config').then(r=>r.json()).then(data=>{
+  config=data
+  const names=Object.keys(data.examples), threshold=Math.round(data.threshold*100)+'%'
+  el('threshold').textContent='Порог предупреждения '+threshold
+  el('mark').style.left=el('cut').style.left=threshold
+  el('cut').textContent='Порог '+threshold
+  Object.keys(data.examples[names[0]]).filter(key=>key!=='arrival').forEach(field)
+  for(const name of names){
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.textContent=name
+    btn.onclick=()=>useExample(name)
+    el('samples').append(btn)
+  }
+  el('reset').onclick=()=>useExample(names[0])
+  useExample(names[0])
+}).catch(()=>error('Не удалось загрузить форму. Проверьте запуск приложения.'))
+</script>
+</html>
+
